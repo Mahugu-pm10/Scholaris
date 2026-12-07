@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block auth_content %}
+<section class="auth-card-wrap">
+  <div class="auth-card">
+    <h1>Create your student account</h1>
+    <p class="auth-sub">Takes under a minute. You can add your academic results right after.</p>
+    <form method="post" novalidate>
+      <label class="field">
+        <span>Full name</span>
+        <input type="text" name="full_name" value="{{ form.get('full_name', '') }}" placeholder="e.g. Jane Wanjiru" required>
+      </label>
+      <label class="field">
+        <span>Registration number</span>
+        <input type="text" name="registration_number" value="{{ form.get('registration_number', '') }}" placeholder="e.g. SCT/CS/045/2024" required>
+      </label>
+      <label class="field">
+        <span>Course</span>
+        <input type="text" name="course" value="{{ form.get('course', '') }}" placeholder="e.g. BSc. Computer Science" required>
+      </label>
+      <label class="field">
+        <span>Year of study</span>
+        <input type="number" name="year_of_study" min="1" max="8" value="{{ form.get('year_of_study', '') }}" required>
+      </label>
+      <label class="field">
+        <span>Password</span>
+        <input type="password" name="password" minlength="4" required>
+      </label>
+      <label class="field">
+        <span>Confirm password</span>
+        <input type="password" name="confirm_password" minlength="4" required>
+      </label>
+      <button type="submit" class="btn btn-primary btn-block">Create account</button>
+    </form>
+    <p class="auth-switch">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+  </div>
+</section>
+{% endblock %}

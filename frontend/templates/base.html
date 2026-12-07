@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Scholaris{% endblock %} &middot; AI Academic Advisory Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>">
+</head>
+<body class="{% if current_student %}has-sidebar{% else %}auth-layout{% endif %}">
+
+{% if current_student %}
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">S</span>
+      <div>
+        <div class="brand-name">Scholaris</div>
+        <div class="brand-sub">Academic Advisor</div>
+      </div>
+    </div>
+    <nav class="side-nav">
+      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' }}">
+        <span class="nav-icon" aria-hidden="true">&#9635;</span> Dashboard
+      </a>
+      <a href="{{ url_for('marks') }}" class="{{ 'active' if request.endpoint == 'marks' }}">
+        <span class="nav-icon" aria-hidden="true">&#9998;</span> My Marks
+      </a>
+      <a href="{{ url_for('advisor') }}" class="{{ 'active' if request.endpoint == 'advisor' }}">
+        <span class="nav-icon" aria-hidden="true">&#128172;</span> Advisor Chat
+      </a>
+      <a href="{{ url_for('report_pdf') }}">
+        <span class="nav-icon" aria-hidden="true">&#8681;</span> Download Report
+      </a>
+    </nav>
+    <div class="side-foot">
+      <div class="side-student">
+        <div class="side-student-name">{{ current_student.full_name }}</div>
+        <div class="side-student-meta">{{ current_student.registration_number }}</div>
+      </div>
+      <a href="{{ url_for('logout') }}" class="logout-link">Log out</a>
+    </div>
+  </aside>
+  <div class="main-col">
+    <header class="topbar">
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">&#9776;</button>
+      <div class="topbar-title">{% block page_title %}{% endblock %}</div>
+    </header>
+    <main class="content">
+      {% include "_flash.html" %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% else %}
+  <header class="auth-top">
+    <a href="{{ url_for('landing') }}" class="brand brand-plain">
+      <span class="brand-mark">S</span>
+      <span class="brand-name">Scholaris</span>
+    </a>
+    <nav class="auth-nav">
+      <a href="{{ url_for('login') }}">Log in</a>
+      <a href="{{ url_for('register') }}" class="btn btn-sm btn-primary">Register</a>
+    </nav>
+  </header>
+  <main>
+    {% include "_flash.html" %}
+    {% block auth_content %}{% endblock %}
+  </main>
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

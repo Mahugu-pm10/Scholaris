@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Scholaris{% endblock %}
+{% block auth_content %}
+<section class="hero">
+  <div class="hero-text">
+    <h1>Advice that reads your transcript, not just your GPA.</h1>
+    <p class="hero-lead">
+      Scholaris is an AI academic advisor for university students. Enter your results and it
+      explains which subjects need attention and why, forecasts where your performance is
+      heading, and answers questions about your own record in plain language.
+    </p>
+    <div class="hero-actions">
+      <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">Create your account</a>
+      <a href="#demo" class="btn btn-ghost btn-lg">Try a demo account</a>
+    </div>
+  </div>
+
+  <div class="hero-sample" aria-label="Example advisory output">
+    <div class="sample-card sample-weak">
+      <div class="sample-row">
+        <span class="sample-subject">Mathematics II</span>
+        <span class="sample-score score-weak">41%</span>
+      </div>
+      <p class="sample-reason">
+        Flagged: 26 points below your overall average of 67%, and trending down from 48%
+        last semester.
+      </p>
+      <p class="sample-advice">
+        Suggested focus: redo failed problem sets from scratch, without the worked
+        solution, before your next CAT.
+      </p>
+    </div>
+    <div class="sample-card sample-strong">
+      <div class="sample-row">
+        <span class="sample-subject">Programming</span>
+        <span class="sample-score score-strong">86%</span>
+      </div>
+      <p class="sample-reason">
+        Strength: 19 points above your overall average, improving across every recorded
+        semester.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="feature-row">
+  <div class="feature">
+    <span class="feature-tag">Analysis</span>
+    <h3>Finds the real pattern in your marks</h3>
+    <p>Semester averages, subject-by-subject trends, and weak/strong flags with the exact
+      reasoning behind each one - not just a dashboard of numbers.</p>
+  </div>
+  <div class="feature">
+    <span class="feature-tag">Forecasting</span>
+    <h3>Projects where you're headed</h3>
+    <p>A transparent trend line through your own recorded semesters estimates your likely
+      next-semester average and classification, with an honest confidence level.</p>
+  </div>
+  <div class="feature">
+    <span class="feature-tag">Guidance</span>
+    <h3>Recommends what to actually do</h3>
+    <p>Subject-specific study strategies and resources drawn from an advisor's knowledge
+      base, prioritised into one improvement plan.</p>
+  </div>
+  <div class="feature">
+    <span class="feature-tag">Conversation</span>
+    <h3>Answers questions about your record</h3>
+    <p>Ask "Which subjects should I concentrate on?" or "Am I likely to improve next
+      semester?" and get an answer grounded in your actual results.</p>
+  </div>
+</section>
+
+<section class="demo-section" id="demo">
+  <h2>Try it instantly with a demo account</h2>
+  <p class="demo-lead">Three pre-loaded academic records, each demonstrating a different
+    scenario. Password for all demo accounts: <code>demo123</code></p>
+  <div class="demo-grid">
+    <form action="{{ url_for('demo_login', registration_number='SCT/CS/001/2023') }}" method="get" class="demo-card">
+      <h4>Jane Wanjiru</h4>
+      <p>3 semesters &middot; weak &amp; declining in Mathematics, strong &amp; improving in
+        Programming</p>
+      <button class="btn btn-sm btn-outline" type="submit">Log in as Jane</button>
+    </form>
+    <form action="{{ url_for('demo_login', registration_number='SCT/CS/002/2023') }}" method="get" class="demo-card">
+      <h4>Brian Kiplagat</h4>
+      <p>2 semesters &middot; consistently strong and improving across the board</p>
+      <button class="btn btn-sm btn-outline" type="submit">Log in as Brian</button>
+    </form>
+    <form action="{{ url_for('demo_login', registration_number='SCT/CS/003/2024') }}" method="get" class="demo-card">
+      <h4>Faith Achieng</h4>
+      <p>1 semester only &middot; shows the new-student / insufficient-data pathway</p>
+      <button class="btn btn-sm btn-outline" type="submit">Log in as Faith</button>
+    </form>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <p>Scholaris &middot; AI Academic Advisory Agent &middot; built for university practical
+    demonstration</p>
+</footer>
+{% endblock %}

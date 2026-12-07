@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block auth_content %}
+<section class="auth-card-wrap">
+  <div class="auth-card">
+    <h1>Welcome back</h1>
+    <p class="auth-sub">Log in to see your latest analysis and advisor conversation.</p>
+    <form method="post" novalidate>
+      <label class="field">
+        <span>Registration number</span>
+        <input type="text" name="registration_number" value="{{ registration_number }}" placeholder="e.g. SCT/CS/045/2024" required autofocus>
+      </label>
+      <label class="field">
+        <span>Password</span>
+        <input type="password" name="password" required>
+      </label>
+      <button type="submit" class="btn btn-primary btn-block">Log in</button>
+    </form>
+    <p class="auth-switch">New here? <a href="{{ url_for('register') }}">Create an account</a></p>
+    <p class="auth-switch">Or <a href="{{ url_for('landing') }}">try a demo account</a></p>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+
+{% if not ctx.has_results %}
+<div class="empty-state">
+  <h2>No academic results yet</h2>
+  <p>Add your first semester's marks and Scholaris will analyse your performance, flag
+    subjects that need attention, and start forecasting your trend.</p>
+  <a href="{{ url_for('marks') }}" class="btn btn-primary">Add my marks</a>
+</div>
+{% else %}
+
+<section class="stat-row">
+  <div class="stat-card">
+    <span class="stat-label">Overall average</span>
+    <span class="stat-value">{{ "%.1f"|format(ctx.overall_avg) }}%</span>
+    <span class="stat-foot">{{ ctx.classification }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Advisory status</span>
+    <span class="stat-value status-{{ ctx.risk.status|replace(' ', '')|lower }}">{{ ctx.risk.status }}</span>
+    <span class="stat-foot">{{ ctx.risk.reasons[0] }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Trend</span>
+    <span class="stat-value trend-{{ ctx.trend.label }}">{{ ctx.trend.label|replace('_',' ')|capitalize }}</span>
+    <span class="stat-foot">Across {{ ctx.semesters|length }} semester(s)</span>
+  </div>
+  <div class="stat-card">
+    {% if ctx.prediction.status == 'ok' %}
+    <span class="stat-label">Next semester forecast</span>
+    <span class="stat-value">{{ "%.1f"|format(ctx.prediction.predicted_average) }}%</span>
+    <span class="stat-foot">Confidence: {{ ctx.prediction.confidence }}</span>
+    {% else %}
+    <span class="stat-label">Next semester forecast</span>
+    <span class="stat-value stat-value-sm">Not enough data</span>
+    <span class="stat-foot">Add another semester</span>
+    {% endif %}
+  </div>
+</section>
+
+<section class="panel-grid">
+  <div class="panel">
+    <h3>Semester average over time</h3>
+    <canvas id="semesterChart" height="160"></canvas>
+  </div>
+  <div class="panel">
+    <h3>Subject averages</h3>
+    <canvas id="subjectChart" height="160"></canvas>
+  </div>
+</section>
+
+<section class="panel">
+  <h3>Advisory status: {{ ctx.risk.status }}</h3>
+  <ul class="reason-list">
+    {% for r in ctx.risk.reasons %}<li>{{ r }}</li>{% endfor %}
+  </ul>
+  <p class="trend-message">{{ ctx.trend.message }}</p>
+  {% if ctx.prediction.status == 'ok' %}
+  <p class="trend-message">{{ ctx.prediction.explanation }} Projected classification:
+    <strong>{{ ctx.prediction.predicted_classification }}</strong>.</p>
+  {% else %}
+  <p class="trend-message">{{ ctx.prediction.message }}</p>
+  {% endif %}
+</section>
+
+{% if ctx.classified.weak %}
+<section class="panel">
+  <h3>Subjects that need attention</h3>
+  <div class="subject-card-grid">
+    {% for s in ctx.classified.weak %}
+    {% set rec = ctx.subject_recommendations[s.unit_name] %}
+    <div class="subject-card flag-weak">
+      <div class="subject-card-head">
+        <span class="subject-name">{{ s.unit_name }}</span>
+        <span class="subject-score score-weak">{{ "%.1f"|format(s.average) }}%</span>
+      </div>
+      <p class="subject-reason">{% for reason in s.reasons %}{{ reason }}{% if not loop.last %}; {% endif %}{% endfor %}.</p>
+      {% if ctx.subject_predictions.get(s.unit_name) %}
+      <p class="subject-forecast">{{ ctx.subject_predictions[s.unit_name].explanation }}</p>
+      {% endif %}
+      <p class="subject-strategy"><strong>Try:</strong> {{ rec.strategies[0] }}</p>
+      <details>
+        <summary>More strategies &amp; resources</summary>
+        <ul>
+          {% for strat in rec.strategies[1:] %}<li>{{ strat }}</li>{% endfor %}
+        </ul>
+        <p class="resource-label">Resources</p>
+        <ul>
+          {% for res in rec.resources %}<li>{{ res }}</li>{% endfor %}
+        </ul>
+      </details>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if ctx.classified.strong %}
+<section class="panel">
+  <h3>Your strongest subjects</h3>
+  <div class="subject-card-grid">
+    {% for s in ctx.classified.strong %}
+    <div class="subject-card flag-strong">
+      <div class="subject-card-head">
+        <span class="subject-name">{{ s.unit_name }}</span>
+        <span class="subject-score score-strong">{{ "%.1f"|format(s.average) }}%</span>
+      </div>
+      <p class="subject-reason">{{ s.reasons[0] }}.</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="panel">
+  <h3>Improvement plan</h3>
+  <ol class="plan-list">
+    {% for p in ctx.plan.priorities %}<li>{{ p }}</li>{% endfor %}
+  </ol>
+  <a href="{{ url_for('report_pdf') }}" class="btn btn-outline">Download full PDF report</a>
+  <a href="{{ url_for('advisor') }}" class="btn btn-ghost">Ask the advisor about this</a>
+</section>
+
+<script type="application/json" id="dashboard-data">
+{
+  "semesters": {{ ctx.semesters | tojson }},
+  "subjects": {{ ctx.subjects | tojson }}
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if ctx.has_results %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endif %}
+{% endblock %}

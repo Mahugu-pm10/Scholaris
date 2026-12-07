@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}My Marks{% endblock %}
+{% block page_title %}My Marks{% endblock %}
+{% block content %}
+
+<section class="panel">
+  <h3>Add a semester's results</h3>
+  <p class="panel-sub">Enter every unit you sat that semester. Add rows as needed - Scholaris
+    will analyse the full set together.</p>
+  <form method="post" id="marksForm">
+    <div class="form-row">
+      <label class="field">
+        <span>Academic year</span>
+        <input type="number" name="academic_year" min="1" max="8" required value="{{ form.get('academic_year', '') }}">
+      </label>
+      <label class="field">
+        <span>Semester</span>
+        <select name="semester" required>
+          <option value="">Select</option>
+          <option value="1" {{ 'selected' if form.get('semester') == '1' }}>Semester 1</option>
+          <option value="2" {{ 'selected' if form.get('semester') == '2' }}>Semester 2</option>
+          <option value="3" {{ 'selected' if form.get('semester') == '3' }}>Semester 3 (trimester)</option>
+        </select>
+      </label>
+    </div>
+
+    <div id="unitRows" class="unit-rows">
+      <div class="unit-row">
+        <input type="text" name="unit_name[]" placeholder="Unit name, e.g. Mathematics II" required>
+        <input type="number" name="score[]" placeholder="Score %" min="0" max="100" step="0.1" required>
+        <button type="button" class="row-remove" aria-label="Remove row">&times;</button>
+      </div>
+    </div>
+    <button type="button" id="addRow" class="btn btn-sm btn-outline">+ Add another unit</button>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Save semester results</button>
+    </div>
+  </form>
+</section>
+
+{% if semesters %}
+<section class="panel">
+  <h3>Your recorded semesters</h3>
+  {% for sem in semesters %}
+  <div class="semester-block">
+    <div class="semester-head">
+      <h4>{{ sem.label }}</h4>
+      <span class="semester-avg">{{ "%.1f"|format(sem.average) }}% average</span>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Unit</th><th>Score</th><th></th></tr></thead>
+      <tbody>
+        {% for u in sem.units %}
+        <tr>
+          <td>{{ u.unit_name }}</td>
+          <td>{{ "%.1f"|format(u.score) }}%</td>
+          <td class="table-action">
+            <form method="post" action="{{ url_for('delete_mark', result_id=u.id) }}" onsubmit="return confirm('Delete this result?');">
+              <button type="submit" class="link-danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/marks.js') }}"></script>
+{% endblock %}

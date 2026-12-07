@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Advisor Chat{% endblock %}
+{% block page_title %}Advisor Chat{% endblock %}
+{% block content %}
+
+<section class="chat-wrap">
+  <div class="chat-log" id="chatLog">
+    {% if not history %}
+    <div class="chat-msg chat-advisor">
+      <p>Hello. I'm your academic advisor - ask me about your overall performance, which
+        subjects need attention, a forecast for next semester, or any specific subject by
+        name. Everything I answer is based on your actual recorded results.</p>
+    </div>
+    {% endif %}
+    {% for m in history %}
+    <div class="chat-msg chat-{{ m.sender }}">
+      <p>{{ m.message }}</p>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="chat-suggestions" id="chatSuggestions">
+    {% for s in suggestions %}
+    <button type="button" class="suggestion-chip">{{ s }}</button>
+    {% endfor %}
+  </div>
+
+  <form id="chatForm" class="chat-input-row">
+    <input type="text" id="chatInput" maxlength="500" placeholder="Ask about your academic record&hellip;" autocomplete="off" required>
+    <button type="submit" class="btn btn-primary">Send</button>
+  </form>
+</section>
+
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+{% endblock %}
